@@ -440,6 +440,11 @@ ninja.data = [{
           description: "Comparing genetic algorithms and reinforcement learning for a mobile wave-powered freshwater system.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/mecheng599/";
+            },},{id: "projects-optimal-speed-control-of-a-solar-powered-robot-under-stochastic-solar-availability",
+          title: 'Optimal Speed Control of a Solar-Powered Robot Under Stochastic Solar Availability',
+          description: "How should a solar-powered robot adapt its speed when future sunlight is uncertain?",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/ners590/";
             },},{id: "projects-optimally-trading-energy-for-information-through-speed-trajectory-optimization-of-sustainably-powered-mobile-robots",
           title: 'Optimally Trading Energy for Information through Speed Trajectory Optimization of Sustainably Powered Mobile...',
           description: "Characterizing energy-information tradeoffs in a periodic optimal control setting",
