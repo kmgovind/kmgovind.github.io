@@ -108,7 +108,7 @@
     {
       "name": "Coursework Projects",
       "url": "/projects/#coursework",
-      "summary": "Stochastic safety verification, wave-powered desalination planning, and autonomous sailboat modeling and control."
+      "summary": "Stochastic safety verification, wave-powered desalination planning, autonomous sailboat control, and optimal speed control under uncertain solar availability."
     },
     {
       "name": "Computer Vision-Aided Robotics",
