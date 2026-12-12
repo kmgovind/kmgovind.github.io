@@ -107,6 +107,7 @@ GitHub does not trigger a normal push deployment for a push made using
 `GITHUB_TOKEN`. The explicit `workflow_dispatch` of `deploy.yml` handles this.
 
 References:
+
 - [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)
 - [ORCID public-data API](https://info.orcid.org/documentation/api-tutorials/api-tutorial-read-data-on-a-record/)
 - [arXiv API](https://info.arxiv.org/help/api/user-manual.html)
