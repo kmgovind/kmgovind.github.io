@@ -1,0 +1,101 @@
+name: Update publications monthly
+
+on:
+  schedule:
+    # First day of each month, 13:17 UTC (08:17 EST / 09:17 EDT).
+    - cron: "17 13 1 * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sync-publications.yml
+      - .github/publication-sync.json
+      - _scripts/sync_publications.py
+      - _scripts/notify_publications.py
+      - tests/test_publication_sync.py
+
+concurrency:
+  group: publication-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  update-publications:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Verify synchronization behavior
+        run: python -m unittest discover -s tests -p 'test_publication*.py' -v
+      - name: Discover papers and refresh bibliographic metadata
+        run: python _scripts/sync_publications.py --report "$RUNNER_TEMP/publication-sync-report.json"
+      - name: Commit only bibliography and persistent follow-up queue
+        id: commit
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if git diff --quiet -- _bibliography/papers.bib; then
+            echo "bibliography_changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "bibliography_changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          if git diff --quiet -- _bibliography/papers.bib .github/publication-followups.json .github/publication-sync-state.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- _bibliography/papers.bib .github/publication-followups.json .github/publication-sync-state.json
+            git commit -m "Update publication metadata and new-paper follow-ups"
+            git push origin "HEAD:$DEFAULT_BRANCH"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Rebuild the website after automatic changes
+        if: steps.commit.outputs.bibliography_changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        # GITHUB_TOKEN pushes do not trigger push workflows, so dispatch explicitly.
+        run: gh workflow run deploy.yml --ref "$DEFAULT_BRANCH"
+      - name: Save check report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: publication-sync-report
+          path: ${{ runner.temp }}/publication-sync-report.json
+          if-no-files-found: ignore
+          retention-days: 90
+
+  new-paper-followups:
+    name: Notify me to finish new publication entries
+    needs: update-publications
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Create assigned tasks for new papers, without duplicates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python _scripts/notify_publications.py

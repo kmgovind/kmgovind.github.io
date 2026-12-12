@@ -1,0 +1,29 @@
+{
+  "author": "Kavin M. Govindarajan",
+  "orcid": "0009-0000-1827-1480",
+  "family_name": "Govindarajan",
+  "given_names": [
+    "Kavin",
+    "Kavin M.",
+    "Kavin Muthukumaran"
+  ],
+  "trusted_coauthors": [
+    "Vermillion",
+    "Panagou",
+    "Haydon",
+    "Agrawal",
+    "Fine"
+  ],
+  "affiliations": [
+    "University of Michigan",
+    "North Carolina State University"
+  ],
+  "contact_email": "kmgovind@umich.edu",
+  "assignee": "kmgovind",
+  "default_preview": "IVE_Diagram.jpg",
+  "bibliography": "_bibliography/papers.bib",
+  "followups": ".github/publication-followups.json",
+  "ignore_dois": [],
+  "ignore_arxiv": [],
+  "state": ".github/publication-sync-state.json"
+}
